@@ -1,0 +1,37 @@
+
+Specs included in MVP:
+
+
+Userflow
+
+Use cases/user stories
+Mary enters www.rentalinvestment analyzer
+
+
+From there she enters a city , state and mile radius, and then 
+
+UI:
+tabs
+investment summary | recomended | user 
+
+the investment summary is a report with the following columns:
+* Listing price and estimated market value.
+* Estimated monthly rent.
+* Property taxes, insurance, maintenance, vacancy, and management estimates.
+* Mortgage and down-payment assumptions.
+* Monthly cash flow.
+* Cap rate and cash-on-cash return.
+* Potential risks and reasons to investigate further.
+clicking on a row will send you to the zillow link of that property
+
+User can filter these columns based on location, radius around location, positive cashflow, sort by most to least, date
+There will be a button to send daily/weekly summary reports of best propertieis given your query and agent will choose which to include. report will be emailed. 
+there will be a popup saying you need to creat an account
+
+
+In user tab, there will be where email and password can be updated. also where you can stop/start emails (check box) and say how often you want to receive them.
+
+What will user do when they want to update query?
+
+
+Goal: Load sample properties from JSON, summarize each with an AI agent, store them in Postgres, and show them in the terminal and a React page, deployed to Azure with Terraform and CI/CD.

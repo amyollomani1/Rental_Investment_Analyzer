@@ -1,0 +1,9 @@
+Stack
+* Backend: Python, FastAPI, Pydantic, SQLAlchemy, Alembic
+* Database: plain PostgreSQL 16 (raw JSON in a JSONB column)
+* Agent: LLM call with structured Pydantic output
+* Frontend: React + TypeScript (Vite)
+* Local: Docker Compose (db, api, web)
+* Cloud: Azure Container Apps, ACR, managed Postgres, Key Vault
+* IaC: Terraform, with state in a Blob container
+* CI/CD: GitHub Actions
