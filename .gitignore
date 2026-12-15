@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+node_modules/
+
+# Raw HasData responses contain agent contact details; commit trimmed copies only.
+backend/tests/fixtures/house.json
+backend/tests/fixtures/raw/

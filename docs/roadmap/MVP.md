@@ -4,9 +4,9 @@
 
 ## 1. Goal
 
-Show that the full pipeline works from start to finish: load sample property listings, calculate investment metrics, have an AI agent assess each property's risks, store the results in Postgres, and show them in a CLI and a React page. Deploy it to Azure with Terraform and CI/CD.
+Show that the full pipeline works from start to finish: load property listings from Zillow links, calculate investment metrics, have an AI agent assess each property's risks, store the results in Postgres, and show them in a CLI and a React page. Deploy it to Azure with Terraform and CI/CD.
 
-The MVP is a **working skeleton built on sample data**. Live listings, accounts and emails come in later releases (see §8).
+The MVP is a **working skeleton built on Zillow links the user supplies** (US-10). Listing search, accounts and emails come in later releases (see §8).
 
 ## 2. Users and stories
 
@@ -23,16 +23,32 @@ The MVP is a **working skeleton built on sample data**. Live listings, accounts 
 | US-07 | As Mary, I want to search a city/state + radius with real listings. | ❌ R2 |
 | US-08 | As Mary, I want to save a search and get emailed the best matches daily/weekly. | ❌ R3 |
 | US-09 | As Mary, I want an account where I manage my email, password and report settings. | ❌ R3 |
+| US-10 | As Mary, ideally i want to add zillow link, and then the software scrapes the information and calculates the metrics. Mary can add multiple zillow links at a time| 
 
 ## 3. Features in scope
 
-### FEAT-01 — Sample data ingestion
-- A JSON file of sample properties (target: 20–50 properties in one or two cities) lives in the repo.
-- A CLI command loads it, validates each record with Pydantic and upserts it into Postgres. The raw record is kept in a JSONB column.
-- **Acceptance:** running the load twice leaves no duplicates. Invalid records are reported and skipped, and the load continues.
+### FEAT-01 — Listing ingestion from Zillow links
+- `analyzer add <url> <url> ...` takes one or more Zillow links (CLI arguments only in the MVP).
+- HasData's Zillow Property API turns each link into JSON. The response is validated with Pydantic and stored in Postgres, with the raw response in a JSONB column.
+- **Unique key:** Zillow's `zpid`. A link that is already stored is skipped without an API call, unless `--refresh` is passed, which re-fetches and updates it.
+- **Missing rent, tax, insurance or HOA:** filled with a default from the assumptions config and listed in `estimated_fields`, so the UI can mark it as estimated. Proposed defaults: rent 0.7% of price per month, tax 1.1% of price per year, insurance 0.5% of price per year, HOA $0. **[DECIDE]** Confirm for your market.
+- **HasData fields used** (everything is under `property` in the response):
 
-**Sample record fields** (proposed):
-`id, address, city, state, zip, lat, lng, listing_price, estimated_market_value, estimated_monthly_rent, annual_property_tax, annual_insurance, hoa_monthly, beds, baths, sqft, year_built, listing_url, listed_date`
+| Our field | HasData field |
+|---|---|
+| `zpid`, `listing_url`, `listed_date` | `id`, `url`, `datePosted` |
+| `address`, `city`, `state`, `zip` | `address.street`, `.city`, `.state`, `.zipcode` |
+| `lat`, `lng` | `geo.latitude`, `geo.longitude` |
+| `listing_price` | `price` |
+| `estimated_market_value` | `zestimate.zestimate` |
+| `estimated_monthly_rent` | `zestimate.rentZestimate` |
+| `annual_property_tax` | `resoData.taxAnnualAmount`, else the latest `taxHistory[].taxPaid` |
+| `annual_insurance` | Not provided, always estimated |
+| `hoa_monthly` | $0 if `resoData.hasAssociation` is false. **Todo:** the fee field is unknown until we have a sample with an HOA. Until then it defaults to $0 and is marked as estimated |
+| `beds`, `baths`, `sqft`, `year_built` | `beds`, `baths`, `area.livingArea`, `yearBuilt` |
+
+- Tests use a trimmed real response, never live calls (free tier is limited; each call costs 10 credits).
+- **Acceptance:** adding the same link twice leaves one record and makes one API call. A bad link or failed fetch is reported and skipped, and the rest continue.
 
 ### FEAT-02 — Investment metrics (deterministic, no AI)
 Calculated in Python from the record plus a set of **default assumptions**:
@@ -66,11 +82,7 @@ Outputs per property:
 - **Acceptance:** an invalid LLM response is retried once, then recorded as "assessment unavailable" without failing the run.
 
 ### FEAT-04 — API
-FastAPI endpoints:
-- `GET /properties` with query params `min_cash_flow`, `positive_cash_flow_only`, `city`, `sort_by` (any metric column), `order` (asc/desc)
-- `GET /properties/{id}`
-- `GET /assumptions` (the defaults in use)
-- `GET /health`
+
 
 ### FEAT-05 — CLI view
 - `analyzer list [--sort cash_flow] [--positive-only]` prints a table in the terminal.
@@ -90,7 +102,7 @@ FastAPI endpoints:
 - **Acceptance:** a fresh `terraform apply` + pipeline run produces a public URL that shows the table.
 
 ## 4. Out of scope for MVP
-- Live listing data, and search by city/state/radius
+- Search by city/state/radius
 - User accounts, login, password management
 - Saved searches, scheduled email reports
 - "Recommended" tab, map view
@@ -117,7 +129,7 @@ FastAPI endpoints:
 ## 8. Proposed release plan
 | Release | Theme | Features |
 |---|---|---|
-| **R1.0 MVP** | End-to-end pipeline on sample data | FEAT-01 … FEAT-07 |
+| **R1.0 MVP** | End-to-end pipeline on user-supplied Zillow links | FEAT-01 … FEAT-07 |
 | R1.1 | Interactive assumptions | Editable assumptions panel, recalculated in the browser or via API |
 | R2 | Real data | Data-source integration, city/state/radius search, "Recommended" tab, map view |
 | R3 | Accounts and reports | Sign-up/login, User tab (email, password, report on/off + frequency), saved searches, scheduled email of agent-picked properties (adds a scheduler + email provider to the stack) |
