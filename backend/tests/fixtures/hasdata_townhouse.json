@@ -1,0 +1,72 @@
+{
+  "requestMetadata": {
+    "status": "ok"
+  },
+  "property": {
+    "id": 10274565,
+    "url": "https://www.zillow.com/homedetails/653-Gerhard-St-Philadelphia-PA-19128/10274565_zpid/",
+    "status": "FOR_SALE",
+    "yearBuilt": 1940,
+    "homeType": "TOWNHOUSE",
+    "beds": 3,
+    "baths": 2,
+    "area": {
+      "livingAreaRaw": "1,224 sqft",
+      "livingArea": 1224,
+      "livingAreaUnits": "Square Feet",
+      "livingAreaUnitsShort": "sqft",
+      "lotSizeRaw": "1,434 sqft",
+      "lotSize": 1434,
+      "lotAreaValue": 1434,
+      "lotAreaUnits": "Square Feet"
+    },
+    "price": 275000,
+    "zestimate": {
+      "zestimate": 272500,
+      "estimatedSaleRange": "$259K - $286K",
+      "rentZestimate": 2763,
+      "zestimateLowPercent": 5,
+      "zestimateHighPercent": 5,
+      "rentZestimateURL": "https://www.zillow.com/rental-manager/price-my-rental/results/653-Gerhard-St_-Philadelphia-19128/"
+    },
+    "address": {
+      "addressRaw": "653 Gerhard St",
+      "street": "653 Gerhard St",
+      "county": "Philadelphia County",
+      "countyFIPS": "42101",
+      "subdivision": "Roxborough",
+      "parentRegion": "Roxborough",
+      "city": "Philadelphia",
+      "state": "PA",
+      "country": "USA",
+      "zipcode": "19128",
+      "undisclosed": false
+    },
+    "geo": {
+      "latitude": 40.031742,
+      "longitude": -75.2086
+    },
+    "datePosted": "2026-12-01",
+    "resoData": {
+      "hasAssociation": false,
+      "taxAnnualAmount": 4323,
+      "taxAssessedValue": 308900
+    },
+    "taxHistory": [
+      {
+        "time": 1797331031627,
+        "taxPaid": 3888.64,
+        "taxIncreaseRate": 0,
+        "value": 277800,
+        "valueIncreaseRate": 0
+      },
+      {
+        "time": 1765795031627,
+        "taxPaid": 3888.64,
+        "taxIncreaseRate": 0.22378556,
+        "value": 277800,
+        "valueIncreaseRate": 0.22378854
+      }
+    ]
+  }
+}
